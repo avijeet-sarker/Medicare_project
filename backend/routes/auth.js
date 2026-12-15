@@ -46,7 +46,7 @@ router.post(
     check(parsed.success, "Invalid email or password", 401);
     const b = parsed.data;
     const [u] = await query(
-      "SELECT id, role, password_hash, active, deleted, version, must_change FROM users WHERE email=?",
+      "SELECT id, role, password_hash, active, deleted, version, must_change FROM users WHERE email=? AND (role<>'doctor' OR must_change=0 OR temporary_expires>NOW())",
       [b.email],
     );
     const valid = await bcrypt.compare(b.password, u?.password_hash || dummy);
@@ -121,10 +121,11 @@ router.post(["/reset", "/password"], limit, async (req, res) => {
       uid = row.user_id;
     }
     const [u] = await q(
-      "SELECT password_hash FROM users WHERE id=? AND active=1 AND deleted=0 FOR UPDATE",
+      "SELECT password_hash,version,must_change,temporary_expires>NOW() fresh FROM users WHERE id=? AND active=1 AND deleted=0 FOR UPDATE",
       [uid],
     );
     check(u);
+    if (!reset) check(u.version === req.session.version && (!u.must_change || u.fresh), "Sign in again", 401);
     if (!reset)
       check(
         await bcrypt.compare(strRaw().parse(req.body.current), u.password_hash),
@@ -132,7 +133,7 @@ router.post(["/reset", "/password"], limit, async (req, res) => {
         400,
       );
     check(!(await bcrypt.compare(b.password, u.password_hash)), "Choose a different password", 400);
-    await q("UPDATE users SET password_hash=?,must_change=0,version=version+1 WHERE id=?", [
+    await q("UPDATE users SET password_hash=?,must_change=0,temporary_expires=NULL,version=version+1 WHERE id=?", [
       await bcrypt.hash(b.password, 12),
       uid,
     ]);
@@ -141,4 +142,31 @@ router.post(["/reset", "/password"], limit, async (req, res) => {
   });
   res.json({ ok: true });
 });
+router.post("/doctor/reset", require("../middleware/security").allow("admin"),
+  rateLimit({ windowMs: 900000, limit: 5, skipSuccessfulRequests: true,
+    message: { error: "Too many attempts. Try again later." } }),
+  async (req, res) => {
+    const { id, current } = z.object({
+      id: z.number().int().positive(),
+      current: strRaw().refine(value => Buffer.byteLength(value) <= 72),
+      confirmed: z.literal("yes"),
+    }).parse(req.body);
+    const password = await transaction(async q => {
+      const [admin] = await q(
+        "SELECT password_hash FROM users WHERE id=? AND role='admin' AND active=1 AND deleted=0 AND version=? FOR UPDATE",
+        [req.user.id, req.session.version],
+      );
+      check(admin && await bcrypt.compare(current, admin.password_hash), "Incorrect administrator password");
+      const temporary = require("../config/temporary").generate();
+      const result = await q(
+        "UPDATE users SET password_hash=?,must_change=1,temporary_expires=NOW()+INTERVAL 30 MINUTE,version=version+1 WHERE id=? AND role='doctor' AND deleted=0",
+        [await bcrypt.hash(temporary, 12), id],
+      );
+      check(result.affectedRows, "Doctor unavailable", 404);
+      await q("DELETE FROM password_reset_tokens WHERE user_id=?", [id]);
+      await q("INSERT INTO activity_logs(actor,action) VALUES (?,?)", [req.user.id, "Password reset for doctor #" + id]);
+      return temporary;
+    });
+    res.json({ password });
+  });
 module.exports = router;

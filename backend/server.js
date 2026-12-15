@@ -146,6 +146,7 @@ server.start = () => server.listen(Number(process.env.PORT || 3000),
 if (require.main === module)
   pool
     .query("SELECT id FROM admins LIMIT 1")
+    .then(require("./config/temporary").prepare)
     .then(server.start)
     .catch((err) => {
       console.error("Database setup failed", err.code);

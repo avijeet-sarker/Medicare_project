@@ -103,10 +103,14 @@ async function run() {
       APP_URL: "http://127.0.0.1",
     });
     require("child_process").execFileSync(process.execPath, [backend + "/scripts/admin.js"]);
+    const probe = require("net").createServer();
+    await listen(probe);
+    const port = probe.address().port;
+    await new Promise(resolve => probe.close(resolve));
+    e.APP_URL += ":" + port;
     server = lib("./server");
     pool = lib("./config/db").pool;
-    await listen(server);
-    e.APP_URL += ":" + server.address().port;
+    await new Promise((resolve, reject) => server.once("error", reject).listen(port, "127.0.0.1", resolve));
     const headers = await fetch(e.APP_URL + "/");
     assert.equal(headers.headers.get("x-frame-options"), "DENY");
     assert.equal(
@@ -240,6 +244,27 @@ async function run() {
     await d("password", { current: doctor.password, password: newPass, confirm: newPass });
     await d(dash, null, 401);
     await d("login", { ...login, password: newPass });
+    const resetDoctor = { id: doctor.id, current: adminPass, confirmed: "yes" };
+    await d("doctor/reset", resetDoctor, 403);
+    await a("doctor/reset", { ...resetDoctor, confirmed: undefined }, 400);
+    await a("doctor/reset", { ...resetDoctor, current: "incorrect" }, 403);
+    await d(dash);
+    const expired = await a("doctor/reset", resetDoctor);
+    await d(dash, null, 401);
+    await d("login", { ...login, password: newPass }, 401);
+    assert((await d("login", { ...login, password: expired.password })).change);
+    await db.query("UPDATE users SET temporary_expires=NOW()-INTERVAL 1 SECOND WHERE id=?", [doctor.id]);
+    await d("password", { current: expired.password, password: newPass, confirm: newPass }, 401);
+    await d("login", { ...login, password: expired.password }, 401);
+    const issued = await a("doctor/reset", resetDoctor);
+    assert(issued.password !== expired.password);
+    assert((await d("login", { ...login, password: issued.password })).change);
+    await d(dash, null, 403);
+    await d("password", { current: issued.password, password: newPass, confirm: newPass });
+    await d("login", { ...login, password: newPass });
+    const [logs] = await db.query("SELECT action FROM activity_logs WHERE action LIKE 'Password reset for doctor #%'");
+    assert.equal(logs.length, 2);
+    assert(logs.every(row => row.action === "Password reset for doctor #" + doctor.id));
     const slot = await d("slot", { starts: "2099-12-12T10:00" });
     const second = await d("slot", { starts: "2099-12-12T11:00" });
     const patient = {
@@ -407,7 +432,7 @@ async function run() {
     await a(dash, null, 401);
     if (e.BROWSER_TEST === "1") await require("./browser")(e.APP_URL, e.ADMIN_EMAIL, adminPass);
     await a("session");
-    for (let i = 0; i < 9; i++) await a("login", { email: e.ADMIN_EMAIL, password: "wrong" }, 401);
+    for (let i = 0; i < 7; i++) await a("login", { email: e.ADMIN_EMAIL, password: "wrong" }, 401);
     await a("login", { email: e.ADMIN_EMAIL, password: "wrong" }, 429);
     console.log(
       "Passed: roles, initial password, visits, records, prescriptions, privacy, SMTP reset, logout, expiry and persistence",

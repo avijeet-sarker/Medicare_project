@@ -2,8 +2,7 @@
 const { transaction } = require("../config/db");
 const { z, id, str, check, contact, patient, allow } = require("../middleware/security");
 const image = require("../services/image");
-const bcrypt = require("bcrypt"),
-  crypto = require("crypto");
+const bcrypt = require("bcrypt");
 const admin = ["admin"],
   doctor = ["doctor"],
   patientOnly = ["patient"],
@@ -106,9 +105,9 @@ action(
     const photo = b.photo ? await image(b.photo, 600) : null;
     if (!b.id) {
       check(role === "admin");
-      const password = crypto.randomBytes(18).toString("base64url");
+      const password = require("../config/temporary").generate();
       const result = await q(
-        "INSERT INTO users(name,email,phone,gender,role,active,must_change,password_hash) VALUES (?,?,?,?,'doctor',?,1,?)",
+        "INSERT INTO users(name,email,phone,gender,role,active,must_change,password_hash,temporary_expires) VALUES (?,?,?,?,'doctor',?,1,?,NOW()+INTERVAL 30 MINUTE)",
         [...user, b.active ?? true, await bcrypt.hash(password, 12)],
       );
       await q("INSERT INTO doctors VALUES (?,?,?,?,?,?,?,?)", [result.insertId, ...fields, photo]);

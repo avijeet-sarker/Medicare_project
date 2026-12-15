@@ -50,6 +50,7 @@ async function start() {
   delete e.ADMIN_EMAIL;
   delete e.ADMIN_PASSWORD;
   delete e.ADMIN_NAME;
+  await require("../config/temporary").prepare();
   server.start();
 }
 start().catch((err) => {

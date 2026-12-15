@@ -85,14 +85,25 @@ export async function save(path, body) {
     location.replace("/?changed");
     return;
   }
-  if (result.password)
+  if (result.password) {
     modal(
-      "Doctor created",
-      "<p>Share this temporary password privately. It is shown only once.</p><code>" +
-        esc(result.password) +
-        "</code>",
+      path === "doctor/reset" ? "Doctor password reset" : "Doctor created",
+      "<p>Temporary password for " + esc(body.email || find("doctors", body.id).email) +
+        '</p><p><code id="temporary">' + esc(result.password) +
+        '</code></p><button type="button" id="copyPassword">Copy Password</button>' +
+        "<p>Shown once. Share privately. The doctor must sign in and change it within 30 minutes.</p>",
     );
-  else notify("Changes saved");
+    $("#copyPassword").onclick = async () => {
+      const code = $("#temporary");
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        notify("Password copied");
+      } catch {
+        window.getSelection().selectAllChildren(code);
+        notify("Password selected. Use your device Copy command.");
+      }
+    };
+  } else notify("Changes saved");
   await refresh();
 }
 function close() {

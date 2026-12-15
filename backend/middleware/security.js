@@ -27,7 +27,7 @@ async function identify(req, res, next) {
   const s = req.session;
   if (s.uid) {
     const [user] = await query(
-      "SELECT id,name,role,email,phone,gender,must_change FROM users WHERE id=? AND version=? AND active=1 AND deleted=0",
+      "SELECT id,name,role,email,phone,gender,must_change FROM users WHERE id=? AND version=? AND active=1 AND deleted=0 AND (role<>'doctor' OR must_change=0 OR temporary_expires>NOW())",
       [s.uid, s.version],
     );
     if (user && Date.now() < s.until) req.user = user;

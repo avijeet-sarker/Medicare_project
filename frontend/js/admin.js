@@ -32,6 +32,7 @@ function filter(f = {}) {
       row(u.name + " · " + (u.active ? "Active" : "Inactive"), u.email + " · " + u.phone) +
       '<div class="actions">' +
       button("Edit", "edit", u.id) +
+      (doctors() ? button("Generate Temporary Password", "resetDoctor", u.id) : "") +
       button(u.active ? "Deactivate" : "Activate", "toggle", u.id) +
       (doctors() ? button("Delete", "delete", u.id, "danger") : "") +
       "</div></div>",
@@ -107,6 +108,15 @@ start(
   {
     filter,
     add: () => doctorForm(),
+    resetDoctor: (id) => {
+      const doctor = find("doctors", id);
+      edit("Reset doctor password",
+        "<p>Reset access for <strong>" + esc(doctor.name) + "</strong> (" + esc(doctor.email) +
+        ")? This invalidates the current password and signs the doctor out on all devices.</p>" +
+        field("Your administrator password", "current", "", "password", 'autocomplete="current-password"') +
+        '<label><input type="checkbox" name="confirmed" value="yes" required> I confirm this password reset</label>',
+        "doctor/reset", { id }, "Reset password");
+    },
     edit: (id) =>
       doctors()
         ? doctorForm(find("doctors", id))
