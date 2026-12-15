@@ -1,0 +1,225 @@
+﻿.doctor img {
+  object-fit: cover;
+}
+.doctor .actions {
+  margin-top: auto;
+}
+.doctor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.doctor .meta {
+  overflow-wrap: anywhere;
+}
+#directory {
+  margin-bottom: 28px;
+  container-type: inline-size;
+}
+.finder {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  margin: 0 0 16px;
+}
+.search-line {
+  position: relative;
+}
+.search-input {
+  display: flex;
+  align-items: center;
+  color: var(--teal);
+  gap: 12px;
+  border: 1px solid #bed7da;
+  background: #f6fbfb;
+  border-radius: 12px;
+  padding: 0 16px;
+}
+.search-input:focus-within {
+  outline: 2px solid var(--teal);
+  background: white;
+}
+.search-input input {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  width: 100%;
+  padding: 15px 0;
+  font-size: 16px;
+  outline: none;
+}
+#suggestions {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  top: 100%;
+  margin: 6px 0;
+  padding: 5px;
+  list-style: none;
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: 0 14px 35px #142c3521;
+  border-radius: 12px;
+  max-height: 260px;
+  overflow: auto;
+}
+#suggestions li,
+.search-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#suggestions li {
+  cursor: pointer;
+  padding: 12px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+#suggestions small,
+.doctor .meta {
+  color: var(--muted);
+}
+#suggestions li:hover,
+#suggestions [aria-selected="true"] {
+  background: var(--teal2);
+}
+.criteria {
+  display: grid;
+  grid-template-columns: 1.25fr 1.25fr 1fr 0.85fr 0.8fr;
+  gap: 12px;
+}
+.criteria label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.criteria input,
+.criteria select {
+  width: 100%;
+  font-size: 14px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+}
+.search-summary {
+  font-size: 14px;
+  color: var(--teal);
+}
+.finder[aria-busy="true"] strong:before {
+  content: "";
+  display: inline-block;
+  border: 2px solid var(--line);
+  border-top-color: var(--teal);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 8px;
+  vertical-align: middle;
+  animation: find-spin 0.7s linear infinite;
+}
+@keyframes find-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.matches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 16px;
+}
+.matches .empty,
+.matches > button {
+  grid-column: 1/-1;
+}
+.matches .doctor {
+  gap: 14px;
+  border-top: 3px solid var(--teal);
+  min-width: 0;
+}
+.matches .identity {
+  margin: 0;
+}
+.matches .identity strong {
+  font-size: 14px;
+  color: var(--teal);
+}
+.department {
+  font-size: 13px;
+  font-weight: 650;
+}
+.matches .meta {
+  margin-top: auto;
+  padding: 12px 0 0;
+}
+.matches .meta b {
+  display: block;
+  color: var(--ink);
+  font-size: 17px;
+}
+.matches .actions {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 8px;
+  margin: 0;
+}
+.matches button {
+  padding: 11px 5px;
+  font-size: 13px;
+  height: 100%;
+}
+.next-slot {
+  font-size: 13px;
+  background: var(--bg);
+  color: var(--muted);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-weight: 600;
+}
+.next-slot.open {
+  background: var(--teal2);
+  color: #075b65;
+}
+@container (max-width:860px) {
+  .criteria {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .criteria label {
+    grid-column: span 2;
+  }
+  .criteria label:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+}
+@container (max-width:530px) {
+  .finder {
+    padding: 14px;
+  }
+  .criteria {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .criteria label:nth-child(n) {
+    grid-column: span 1;
+  }
+  .criteria label:nth-child(-n + 3) {
+    grid-column: 1/-1;
+  }
+  .search-input {
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .search-input input {
+    font-size: 14px;
+  }
+  .search-summary {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .finder[aria-busy="true"] strong:before {
+    animation: none;
+  }
+}

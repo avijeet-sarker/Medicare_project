@@ -1,0 +1,249 @@
+﻿body:has(.auth) {
+  background: radial-gradient(ellipse at 10% 70%, var(--wash), transparent 58%), var(--bg);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+body:has(.auth) header {
+  padding-inline: clamp(24px, 7vw, 120px);
+  border-bottom: 0;
+  background: transparent;
+  position: relative;
+}
+body:has(.auth) .wordmark {
+  width: 220px;
+}
+.auth {
+  width: min(1160px, 92%);
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: center;
+  gap: clamp(28px, 6vw, 90px);
+  padding: 28px 0;
+}
+.welcome {
+  text-align: left;
+  position: relative;
+}
+.welcome h2 {
+  font-size: clamp(32px, 3.55vw, 54px);
+  line-height: 1.17;
+  letter-spacing: -0.045em;
+  font-weight: 700;
+  margin: 0;
+}
+.welcome em {
+  display: block;
+  color: var(--accent);
+  font-style: normal;
+}
+.welcome p {
+  max-width: 440px;
+  line-height: 1.7;
+  margin: 16px 0;
+  color: var(--muted);
+  font-size: 16px;
+}
+.welcome img {
+  display: block;
+  width: 100%;
+  max-height: 38vh;
+  object-fit: contain;
+}
+.pulse {
+  width: 85%;
+  margin: 0 auto;
+  display: block;
+  max-height: 45px;
+  stroke: var(--emerald);
+  stroke-width: 2.4;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 480 32;
+  animation: heartbeat 5s linear infinite;
+}
+@keyframes heartbeat {
+  to {
+    stroke-dashoffset: -512;
+  }
+}
+.auth .access {
+  padding: clamp(28px, 3.3vw, 52px);
+  margin: 0;
+  box-shadow:
+    0 26px 85px #12345812,
+    0 4px 14px #12345806;
+  border-radius: 24px;
+}
+.access h1 {
+  font-size: clamp(26px, 2.5vw, 35px);
+  letter-spacing: -0.04em;
+}
+.auth .access > .muted {
+  margin: 6px 0 27px;
+}
+.auth-symbol,
+.confirm-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  background: var(--teal2);
+  color: var(--teal);
+  border-radius: 18px;
+  margin-bottom: 18px;
+}
+.auth-symbol .ico {
+  width: 30px;
+  height: 30px;
+}
+.access .form {
+  gap: 19px;
+}
+.access .form label {
+  gap: 8px;
+  font-size: 14px;
+}
+.input-shell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0 13px;
+  color: var(--muted);
+  min-width: 0;
+}
+.input-shell:focus-within {
+  box-shadow: 0 0 0 4px #16a08520;
+  border-color: var(--emerald);
+}
+.input-shell :is(input, select) {
+  background: transparent;
+  outline: 0;
+  box-shadow: none;
+  border: 0;
+  font-size: 16px;
+  padding: 12px 0;
+}
+.input-shell :is(input, select):focus {
+  box-shadow: none;
+  outline: 0;
+}
+.input-shell .eye {
+  padding: 6px;
+  min-width: 36px;
+  background: transparent;
+  color: var(--muted);
+}
+.access button[type="submit"] {
+  width: 100%;
+  min-height: 50px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(115deg, #123458, #116c71);
+  color: white;
+  font-size: 16px;
+  margin-top: 4px;
+  box-shadow: 0 6px 15px #1234581c;
+}
+.access a,
+.access #exit {
+  display: block;
+  text-align: center;
+  margin-top: 22px;
+  font-size: 14px;
+}
+.login-links {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.login-links a {
+  text-decoration: none;
+}
+.login-links a:hover {
+  text-decoration: underline;
+}
+[data-page="register"] .access {
+  padding: 30px;
+}
+[data-page="register"] .access .form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+[data-page="register"] .access .form > :is(:first-child, :nth-child(2), :nth-child(5), button) {
+  grid-column: 1/-1;
+}
+[data-page="register"] .auth {
+  grid-template-columns: 1fr 1.2fr;
+}
+@media (max-width: 850px) {
+  .auth,
+  [data-page="register"] .auth {
+    display: flex;
+    flex-direction: column;
+    width: min(92%, 530px);
+    gap: 16px;
+    padding-top: 12px;
+  }
+  .welcome {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .welcome img {
+    width: 36%;
+  }
+  .welcome h2 {
+    font-size: clamp(19px, 4.5vw, 28px);
+  }
+  .welcome p {
+    display: none;
+  }
+  .welcome .pulse {
+    position: absolute;
+    width: 46%;
+    bottom: 0;
+    left: 0;
+    max-height: 16px;
+  }
+  .auth .access {
+    width: 100%;
+    padding: 24px;
+  }
+  body:has(.auth) header {
+    padding: 0 5%;
+  }
+  body:has(.auth) .wordmark {
+    width: 164px;
+  }
+  .auth-symbol {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  [data-page="register"] .access .form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .auth .access,
+  [data-page="register"] .access {
+    padding: 20px;
+  }
+  .login-links a {
+    font-size: 13px;
+  }
+  .welcome {
+    min-height: 90px;
+  }
+  .access .form {
+    gap: 14px;
+  }
+}

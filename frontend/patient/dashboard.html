@@ -1,0 +1,34 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="/assets/icons/heart.svg" />
+    <title>Patient dashboard | Medicare</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/patient.css" />
+    <script type="module" src="/js/patient.js"></script>
+    <link rel="stylesheet" href="/css/medicare.css" />
+    <script src="/js/theme.js"></script>
+  </head>
+  <body data-page="patient">
+    <header>
+      <button id="menu" class="square" aria-controls="nav" aria-label="Toggle navigation"></button>
+      <a class="wordmark" href="/" aria-label="Medicare home"
+        ><img src="/assets/images/medicare.png" alt="Medicare"
+      /></a>
+      <div class="bar-tools">
+        <button class="square" id="theme" aria-label="Switch theme"></button>
+        <button id="logout" class="secondary">Sign out</button>
+      </div>
+    </header>
+    <div class="layout">
+      <button id="shade" aria-label="Close navigation" hidden></button>
+      <aside id="nav" aria-label="Main navigation"></aside>
+      <main id="main" class="loading" tabindex="-1">Loading dashboard…</main>
+    </div>
+    <div id="overlay"></div>
+    <footer>© Medicare <span>Connecting You to Better Care.</span></footer>
+    <div class="toast" id="toast" role="status" hidden></div>
+  </body>
+</html>
